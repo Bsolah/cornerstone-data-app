@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Cornerstone – Machines</title></head>
+  <body>
+    <h1>Machines</h1>
+    <form method="get" action="/ui">
+      <input name="q" placeholder="search cpu/gpu" value="{{ q or '' }}" />
+      minRAM <input name="min_ram" type="number" value="{{ min_ram or '' }}" />
+      minStorage(GB) <input name="min_storage_gb" type="number" value="{{ min_storage_gb or '' }}" />
+      type <select name="storage_type">
+        <option value="">any</option>
+        <option value="SSD" {% if storage_type=='SSD' %}selected{% endif %}>SSD</option>
+        <option value="HDD" {% if storage_type=='HDD' %}selected{% endif %}>HDD</option>
+      </select>
+      minPSU <input name="min_psu_w" type="number" value="{{ min_psu_w or '' }}" />
+      maxWeight(kg) <input name="max_weight_kg" type="number" step="0.1" value="{{ max_weight_kg or '' }}" />
+      <button type="submit">Filter</button>
+    </form>
+
+    <table border="1" cellpadding="6" cellspacing="0">
+      <tr>
+        <th>ID</th><th>RAM</th><th>Storage</th><th>USB2/3/C</th><th>GPU</th><th>PSU</th><th>CPU</th><th>Weight(kg)</th><th>Score</th><th>Actions</th>
+      </tr>
+      {% for m in machines %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.ram_gb }}</td>
+        <td>{{ m.storage_size_gb }} {{ m.storage_type }}</td>
+        <td>{{ m.usb2 }} / {{ m.usb3 }} / {{ m.usbc }}</td>
+        <td>{{ m.gpu }}</td>
+        <td>{{ m.psu_watts }}</td>
+        <td>{{ m.cpu }}</td>
+        <td>{{ '%.2f'|format(m.weight_kg) }}</td>
+        <td>{{ m.spec_score }}</td>
+        <td>
+          <form method="post" action="/ui/delete/{{ m.id }}" style="display:inline" onsubmit="return confirm('Delete machine '+{{ m.id }}+'?')">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h2>Create / Import</h2>
+    <form method="post" action="/ui/create">
+      <div>RAM GB: <input name="ram_gb" type="number" required></div>
+      <div>Storage (raw, e.g., "1 TB SSD"): <input name="raw_storage" required></div>
+      <div>Ports (raw, e.g., "2 x USB 3.0, 4 x USB 2.0"): <input name="raw_ports" required></div>
+      <div>GPU: <input name="gpu" required></div>
+      <div>Weight (raw, e.g., "8 lb" or "3.6 kg"): <input name="raw_weight" required></div>
+      <div>PSU (raw, e.g., "500 W PSU"): <input name="raw_psu" required></div>
+      <div>CPU: <input name="cpu" required></div>
+      <button type="submit">Add</button>
+    </form>
+  </body>
+</html>
